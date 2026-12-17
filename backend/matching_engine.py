@@ -1,40 +1,29 @@
 
-from sentence_transformers import SentenceTransformer
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 
-# Load the pre-trained AI language model
-model = SentenceTransformer("all-MiniLM-L6-v2")
-
-
 def calculate_match_score(resume_text, job_description):
-    """
-    Compare resume and job description using semantic similarity.
-    """
-
     if not resume_text.strip() or not job_description.strip():
         raise ValueError("Resume and job description cannot be empty.")
 
-    resume_embedding = model.encode([resume_text])
-    job_embedding = model.encode([job_description])
+    vectorizer = TfidfVectorizer(stop_words="english")
+
+    tfidf_matrix = vectorizer.fit_transform([
+        resume_text,
+        job_description
+    ])
 
     similarity = cosine_similarity(
-        resume_embedding,
-        job_embedding
+        tfidf_matrix[0:1],
+        tfidf_matrix[1:2]
     )[0][0]
 
-    score = round(float(similarity) * 100, 2)
-
-    return max(0, min(100, score))
+    return round(float(similarity) * 100, 2)
 
 
 def analyze_resume_match(resume_text, job_description):
-    """Generate a basic resume matching report."""
-
-    score = calculate_match_score(
-        resume_text,
-        job_description
-    )
+    score = calculate_match_score(resume_text, job_description)
 
     if score >= 75:
         status = "Excellent Match"
